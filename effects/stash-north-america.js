@@ -83,16 +83,30 @@ function project(direction,altitude){
 }
 
 const routeSteps=60;
+const departureCycle=loopSeconds/2;
+const headLength=.026;
+const tailLength=.68;
+const trailFadeSeconds=1.2;
 const routes=[
   // Ship, hub coordinates, arc height, and departure phase.
+  [0,-123.124,49.275,.055,.01], // Vancouver
   [0,-118.232,34.049,.07,.07],  // Los Angeles
+  [0,-104.986,39.741,.10,.22],  // Denver
   [0,-157.86,21.31,.15,.34],    // Honolulu
+  [0,-79.389,43.665,.12,.40],   // Toronto
   [0,-87.635,41.848,.21,.56],   // Chicago
+  [0,120.980,14.606,.16,.63],   // Manila
+  [0,-21.937,64.143,.12,.74],   // Reykjavík
   [0,139.749,35.687,.10,.79],   // Tokyo
+  [1,-66.919,10.503,.13,.13],   // Caracas
   [1,-99.133,19.444,.06,.19],   // Mexico City
+  [1,-69.930,18.471,.08,.28],   // Santo Domingo
   [1,-80.226,25.79,.12,.45],    // Miami
+  [1,-17.475,14.718,.15,.51],   // Dakar
   [1,-73.996,40.722,.17,.68],   // New York
-  [1,-.119,51.502,.09,.92]      // London
+  [1,-90.529,14.623,.10,.85],   // Guatemala City
+  [1,-.119,51.502,.09,.92],     // London
+  [1,-84.368,33.739,.09,.97]    // Atlanta
 ].map(([origin,longitude,latitude,height,offset])=>{
   const from=ships[origin].direction;
   const to=geoDirection(longitude,latitude);
@@ -107,7 +121,9 @@ const routes=[
       lift:height*Math.sin(Math.PI*progress)
     };
   });
-  return {origin,offset,path};
+  const hub={...project(to,0),visibility:routeVisibility(to,0)};
+  const travelSeconds=3.5+Math.min(angle,1.6)*1.45;
+  return {origin,offset,travelSeconds,path,hub};
 });
 
 // Fade routes at the limb when the view ray intersects Earth before the arc.
@@ -141,21 +157,34 @@ function addRouteSegment(grid,start,end,index,packet){
   }
 }
 
+function routePoint({direction,lift},ship,step){
+  const altitude=ship.altitude*(1-step/routeSteps)+lift;
+  return {...project(direction,altitude),visibility:routeVisibility(direction,altitude)};
+}
+
 function routeFrame(fleet,phase){
   const grid=[];
   const hubs=[];
   for(const route of routes){
+    const elapsed=fr(phase/tau*2-route.offset)*departureCycle;
+    const sinceArrival=elapsed-route.travelSeconds;
+    if(sinceArrival>=trailFadeSeconds)continue;
+
     const ship=fleet[route.origin];
-    const packet=fr(phase/tau*2-route.offset)*1.24-.10;
-    let previous={...ship.point,visibility:1};
-    for(let step=1;step<=routeSteps;step++){
-      const {direction,lift}=route.path[step];
-      const altitude=ship.altitude*(1-step/routeSteps)+lift;
-      const point={...project(direction,altitude),visibility:routeVisibility(direction,altitude)};
+    const progress=elapsed/route.travelSeconds;
+    // Clear the tracer on a fixed timer so even long flights leave a dark pause.
+    const packet=sinceArrival>0 ? 1+tailLength*sinceArrival/trailFadeSeconds : progress;
+    // Bucket just the part of the curve covered by the moving pulse.
+    const first=Math.max(0,Math.floor((packet-tailLength)*routeSteps));
+    const last=Math.min(routeSteps,Math.ceil((packet+headLength)*routeSteps));
+    let previous=routePoint(route.path[first],ship,first);
+    for(let step=first+1;step<=last;step++){
+      const point=routePoint(route.path[step],ship,step);
       addRouteSegment(grid,previous,point,step-1,packet);
       previous=point;
     }
-    if(previous.visibility>0)hubs.push({...previous,arrival:sm(.89,1,packet)*sm(1.14,1.04,packet)});
+    const arrival=sm(.985,1.026,progress)*sm(1.20,1.05,progress);
+    if(arrival>0&&route.hub.visibility>0)hubs.push({...route.hub,arrival});
   }
   return {grid,hubs};
 }
@@ -171,11 +200,11 @@ function routeLight(x,y,{grid,hubs}){
       const distanceSquared=(offsetX-dx*along)**2+(offsetY-dy*along)**2;
       if(distanceSquared>.012**2)continue;
       const behind=packet-(index+along)/routeSteps;
-      const pulse=sm(-.023,.004,behind)*sm(.18,.012,behind);
+      const pulse=sm(-headLength,.008,behind)*sm(tailLength,.016,behind);
       const visibility=start.visibility+(end.visibility-start.visibility)*along;
-      const core=sm((.0033+pulse*.0017)**2,.0007**2,distanceSquared);
+      const core=sm((.0022+pulse*.0031)**2,.0007**2,distanceSquared);
       const glow=sm(.012**2,0,distanceSquared);
-      light=Math.max(light,visibility*(core*(.217+.51*pulse)+glow*(.041+.1*pulse)));
+      light=Math.max(light,visibility*pulse*(core*.76+glow*.14));
     }
   }
   for(const hub of hubs){
@@ -183,7 +212,7 @@ function routeLight(x,y,{grid,hubs}){
     if(distanceSquared>.013**2)continue;
     const core=sm(.0047**2,.0019**2,distanceSquared);
     const glow=sm(.013**2,0,distanceSquared);
-    light=Math.max(light,hub.visibility*(core*(.52+.24*hub.arrival)+glow*(.09+.16*hub.arrival)));
+    light=Math.max(light,hub.visibility*hub.arrival*(core*.76+glow*.24));
   }
   return light;
 }

@@ -55,7 +55,7 @@ Standouts:
 
 The Trading cards, Gaming, Warehouse, and Epic scenes have six-second cycles. Stash Beam cuts from the city to three delivery locations in a thirteen-second loop. Save Point, Stash Horizon, and Stash North America loop every eighteen seconds. Deep Storage loops every thirty-six seconds. Stash Uplink finishes a single pickup in a sixty-eight-second loop.
 
-Stash North America traces deliveries from two ships over Oregon and Texas to hubs across North America, Hawaii, Europe, and Asia. It uses simplified [Natural Earth 1:110m land outlines](https://www.naturalearthdata.com/downloads/110m-physical-vectors/110m-land/) and coordinates from [Natural Earth populated places](https://www.naturalearthdata.com/downloads/110m-cultural-vectors/110m-populated-places/).
+Stash North America sends staggered delivery beams from two ships over Oregon and Texas to 18 hubs across the Americas, Hawaii, Europe, Africa, and Asia. Trails fade behind each moving beam. The scene uses simplified [Natural Earth 1:110m land outlines](https://www.naturalearthdata.com/downloads/110m-physical-vectors/110m-land/) and coordinates from [Natural Earth populated places](https://www.naturalearthdata.com/downloads/110m-cultural-vectors/110m-populated-places/).
 
 The Alive 2007 scenes are procedural stage studies inspired by Daft Punk's tour. They move from the back of the arena to the side of the stage, into the booth, behind the duo, and down to the pit for the encore. Each shot has a six- to twelve-second lighting loop.
 
