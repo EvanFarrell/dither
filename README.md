@@ -4,7 +4,7 @@
 
 Forked from [Retro Loops](https://github.com/rauchg/retro-loops).
 
-Browse 55 animated scenes in the left sidebar. Pick a palette and save the current frame as a PNG, or record a six-second clip or seamless loop in MP4 or WebM with an optional soundtrack. Add, paste, or drop an image to frame it in the scene.
+Browse 65 animated scenes in the left sidebar. Pick a palette and save the current frame as a PNG, or record a six-second clip or seamless loop in MP4 or WebM with an optional soundtrack. Add, paste, or drop an image to frame it in the scene.
 
 The original was built with [fx](https://fx.sh).
 
@@ -29,7 +29,7 @@ Because a scene is just a function, a whole new style is ~20–80 lines of math:
 
 Audio is decoded with Web Audio and routed through `MediaStreamAudioDestinationNode`, then muxed with `canvas.captureStream()` into `MediaRecorder`, so exported clips carry sound.
 
-## Effects (55)
+## Effects (65)
 
 | Category | Effects |
 | --- | --- |
@@ -40,10 +40,11 @@ Audio is decoded with Web Audio and routed through `MediaStreamAudioDestinationN
 | `dreamcore` | `poolrooms` `portals` `dreamfield` `arches` `halo` `memory` |
 | `impossible` | `droste` `escher` `atrium` `backrooms` `mirrors` `labyrinth` `tokyo` |
 | `trading cards` | `holo-vault` `foil-swamp` `booster-break` `mana-table` `final-draw` |
-| `stash` | `save-point` |
+| `stash` | `save-point` `stash-horizon` `stash-uplink` `deep-storage` `stash-beam` `stash-north-america` |
 | `gaming` | `arcade-after-hours` `boss-door` `crt-inventory` |
 | `warehouse` | `dock-07` `conveyor-merge` `pick-to-light` `label-run` `high-bay` `night-shift` `sealed-stock` `packout` |
 | `epic` | `emerald-ring` `worldship` `dyson-sphere` `eclipse-convoy` |
+| `alive 2007` | `alive-robot-rock` `alive-technologic` `alive-around-the-world` `alive-one-more-time` `alive-red-encore` |
 
 Standouts:
 
@@ -52,11 +53,15 @@ Standouts:
 - **`backrooms`**, **`labyrinth`**, **`tokyo`** — 2D DDA raycasters with perspective-correct floors, ceilings, wet reflections and neon signage.
 - **`atrium`**, **`mirrors`** — 3D SDF scenes: an endless balcony shaft, and a Kusama infinity room.
 
-The Trading cards, Gaming, Warehouse, and Epic scenes have six-second cycles. Save Point in Stash has an eighteen-second cycle.
+The Trading cards, Gaming, Warehouse, and Epic scenes have six-second cycles. Stash Beam cuts from the city to three delivery locations in a thirteen-second loop. Save Point, Stash Horizon, and Stash North America loop every eighteen seconds. Deep Storage loops every thirty-six seconds. Stash Uplink finishes a single pickup in a sixty-eight-second loop.
 
-## Palettes (17)
+Stash North America traces deliveries from two ships over Oregon and Texas to hubs across North America, Hawaii, Europe, and Asia. It uses simplified [Natural Earth 1:110m land outlines](https://www.naturalearthdata.com/downloads/110m-physical-vectors/110m-land/) and coordinates from [Natural Earth populated places](https://www.naturalearthdata.com/downloads/110m-cultural-vectors/110m-populated-places/).
 
-`sunset` `cyan` `ember` `synth` `phosphor` `mono` `daydream` `poolrooms` `deepspace` `ochre` `tokyo` `iridescent` `frost` `sodium` `signal` `emerald` `stashtab`
+The Alive 2007 scenes are procedural stage studies inspired by Daft Punk's tour. They move from the back of the arena to the side of the stage, into the booth, behind the duo, and down to the pit for the encore. Each shot has a six- to twelve-second lighting loop.
+
+## Palettes (18)
+
+`sunset` `cyan` `ember` `synth` `phosphor` `mono` `daydream` `poolrooms` `deepspace` `ochre` `tokyo` `iridescent` `frost` `sodium` `signal` `emerald` `stashtab` `encore`
 
 Each scene starts with its own palette. Pick another from the Palette menu or press `p` to cycle through them.
 
@@ -114,7 +119,7 @@ index.html          markup, UI, styles
 app.js              canvas, image and video export, audio, URL/state handling
 render.js           shared dither renderer
 scene-picker.js     scrollable scene list and thumbnails
-palettes.js         17 five-stop palettes
+palettes.js         18 five-stop palettes
 og.png              1200×630 collage used for the social card
 effects/
   index.js          stitches every category together into one ordered list

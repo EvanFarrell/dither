@@ -92,12 +92,13 @@ async function exportHero() {
     mobile: `${stem}-mobile.png`,
     preview: 'preview.html',
   };
-  const phase = 2.5 % duration;
+  const posterTime = 2.5 % duration;
+  const exportStart = scene.exportStart ?? posterTime;
 
-  function* frames(frameWidth, frameHeight, count) {
+  function* frames(frameWidth, frameHeight, count, start = exportStart) {
     const image = {width: frameWidth, height: frameHeight, data: new Uint8ClampedArray(frameWidth * frameHeight * 4)};
     for (let i = 0; i < count; i++) {
-      const time = (phase + i / fps) % duration;
+      const time = (start + i / fps) % duration;
       renderLoopFrame(image, palette, scene, time, duration);
       yield Buffer.from(image.data);
     }
@@ -106,7 +107,7 @@ async function exportHero() {
   async function poster(target, posterWidth, posterHeight, cellSize) {
     const w = posterWidth / cellSize, h = posterHeight / cellSize;
     await encode([...rawInput(w, h, fps), '-vf', `scale=${posterWidth}:${posterHeight}:flags=neighbor`,
-      '-frames:v', '1', '-c:v', 'png', '-pix_fmt', 'rgb24', '-compression_level', '9', '-update', '1', target], frames(w, h, 1));
+      '-frames:v', '1', '-c:v', 'png', '-pix_fmt', 'rgb24', '-compression_level', '9', '-update', '1', target], frames(w, h, 1, posterTime));
   }
 
   await mkdir(out, {recursive: true});

@@ -62,18 +62,25 @@ export function createScenePicker(list, scenes, palettes, onSelect) {
     observer.observe(thumbnail);
   }
 
+  const orderedButtons = Array.from(list.querySelectorAll('.scene-button'));
+  let current = null;
+
+  function move(direction, from = current) {
+    const index = orderedButtons.indexOf(from);
+    const next = orderedButtons[(index + direction + orderedButtons.length) % orderedButtons.length];
+    onSelect(Number(next.dataset.sceneIndex));
+    return next;
+  }
+
   list.addEventListener('keydown', event => {
     const button = event.target.closest('.scene-button');
     const direction = {ArrowDown: 1, ArrowUp: -1, ArrowRight: 1, ArrowLeft: -1}[event.key];
     if (!button || !direction || event.altKey || event.ctrlKey || event.metaKey) return;
     event.preventDefault();
-    const next = (Number(button.dataset.sceneIndex) + direction + scenes.length) % scenes.length;
-    onSelect(next);
-    buttons[next].focus({preventScroll: true});
+    move(direction, button).focus({preventScroll: true});
   });
 
-  let current = null;
-  return index => {
+  function select(index) {
     if (buttons[index] === current) return;
     const initialSelection = current === null;
     current?.removeAttribute('aria-current');
@@ -90,5 +97,7 @@ export function createScenePicker(list, scenes, palettes, onSelect) {
     } else if (above) {
       list.scrollTop += buttonBounds.top - listBounds.top - 6;
     }
-  };
+  }
+
+  return {select, move};
 }

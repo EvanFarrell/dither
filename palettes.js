@@ -16,10 +16,11 @@ export const P=[
   [[7,10,16],[25,42,58],[66,88,104],[194,128,52],[255,220,142]],         // 13 sodium
   [[7,9,13],[34,42,47],[141,83,42],[235,153,56],[157,245,80]],          // 14 signal
   [[4,12,14],[10,36,37],[23,86,77],[48,170,143],[151,255,219]],        // 15 emerald
-  [[22,22,22],[30,30,30],[65,36,251],[150,150,150],[249,251,255]]      // 16 stashtab
+  [[22,22,22],[30,30,30],[65,36,251],[150,150,150],[249,251,255]],     // 16 stashtab
+  [[5,2,5],[43,6,12],[132,11,22],[240,30,29],[255,140,86]]             // 17 encore
 ];
 
 export const PN=[
   'sunset','cyan','ember','synth','phosphor','mono',
-  'daydream','poolrooms','deepspace','ochre','tokyo','iridescent','frost','sodium','signal','emerald','stashtab'
+  'daydream','poolrooms','deepspace','ochre','tokyo','iridescent','frost','sodium','signal','emerald','stashtab','encore'
 ];

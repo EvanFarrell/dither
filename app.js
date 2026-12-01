@@ -144,7 +144,7 @@ async function addAudioFile(file){
   setAudio(aIdx,!gated,true);
 }
 
-const selectSceneButton=createScenePicker($('scene-list'),FX,P,chooseEffect);
+const scenePicker=createScenePicker($('scene-list'),FX,P,chooseEffect);
 $('scene-count').textContent=FX.length;
 for(const [index,name] of PN.entries()){
   const option=new Option(sceneLabel(name),index);
@@ -154,7 +154,7 @@ for(const [index,name] of PN.entries()){
 function findEffect(key){
   if(!key)return -1;
   const k=String(key).trim().toLowerCase();
-  const byName=FX.findIndex(fx=>fx.name.toLowerCase()===k);
+  const byName=FX.findIndex(fx=>fx.name.toLowerCase()===k||fx.aliases?.includes(k));
   if(byName>=0)return byName;
   const n=Number(k);
   return Number.isInteger(n)&&n>=0&&n<FX.length?n:-1;
@@ -172,9 +172,10 @@ function findPalette(key){
 function setEffect(idx,syncHash=true,palOverride=-1){
   e=(idx%FX.length+FX.length)%FX.length;
   const scene=FX[e];
+  if(scene.restartOnSelect)t0=performance.now();
   const label=scene.label??sceneLabel(scene.name);
   p=palOverride>=0?palOverride:scene.pal;
-  selectSceneButton(e);
+  scenePicker.select(e);
   palette.value=String(p);
   sceneName.textContent=label;
   sceneCategory.textContent=sceneLabel(scene.cat);
@@ -301,8 +302,8 @@ addEventListener('keydown',ev=>{
     enter();
     return;
   }
-  if(ev.key==='ArrowRight'){ev.preventDefault();chooseEffect(e+1)}
-  else if(ev.key==='ArrowLeft'){ev.preventDefault();chooseEffect(e-1)}
+  if(ev.key==='ArrowRight'){ev.preventDefault();scenePicker.move(1)}
+  else if(ev.key==='ArrowLeft'){ev.preventDefault();scenePicker.move(-1)}
   else if(ev.key==='p'||ev.key==='P'){setPalette((p+1)%P.length)}
 });
 
